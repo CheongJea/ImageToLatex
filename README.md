@@ -1,3 +1,3 @@
 # ImageToLatex
 
-<img src="overView.png">
+<img src="./overView.png">
