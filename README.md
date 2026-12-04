@@ -16,10 +16,10 @@ sudo apt install -y imagemagick
 
 # Create the conda environment, unless it already exists.
 source "$(conda info --base)/etc/profile.d/conda.sh"
-if ! conda env list | grep "^img2tex " > /dev/null; then
-    conda create -y -n img2tex --override-channels -c conda-forge python=3.10 pip
+if ! conda env list | grep "^imagetolatex " > /dev/null; then
+    conda create -y -n imagetolatex --override-channels -c conda-forge python=3.10 pip
 fi
-conda activate img2tex
+conda activate imagetolatex
 
 # Install the Python packages.
 pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
