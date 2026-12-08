@@ -13,6 +13,7 @@ Quick test (run from the repository root):
 """
 import sys
 import time
+import warnings
 from pathlib import Path
 
 import torch
@@ -29,6 +30,9 @@ except ImportError as import_error:
         "UniMERNet is not installed. Install it in the active environment "
         "(pip install -e \".[full]\" inside the UniMERNet repository)."
     ) from import_error
+
+# Hide deprecation warnings raised inside UniMERNet's own code (not actionable for users)
+warnings.filterwarnings("ignore", category=FutureWarning, module="unimernet")
 
 
 class FormulaRecognizer:
@@ -96,8 +100,10 @@ class FormulaRecognizer:
         for start_index in range(0, len(formula_images), batch_size):
             image_chunk = formula_images[start_index:start_index + batch_size]
             input_tensor = torch.stack([self._image_to_tensor(image) for image in image_chunk]).to(self.device)
+            # Greedy decoding: sampling parameters are unset so that Hugging Face
+            # does not warn about temperature/top_p being ignored
             with torch.no_grad():
-                model_output = self.model.generate({"image": input_tensor})
+                model_output = self.model.generate({"image": input_tensor}, temperature=None, top_p=None)
             latex_results.extend(model_output["pred_str"])
         return latex_results
 
