@@ -18,6 +18,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 # Can be overridden with the IMAGETOLATEX_MODELS_DIR environment variable.
 MODELS_DIR = Path(os.environ.get("IMAGETOLATEX_MODELS_DIR", PROJECT_ROOT / "models"))
 
+# Default folder for generated files (.tex, .pdf, visualizations)
+OUTPUTS_DIR = PROJECT_ROOT / "outputs"
+
 # ------------------------------------------------------------
 # Formula recognition model (UniMERNet Base)
 # ------------------------------------------------------------
@@ -34,3 +37,7 @@ UNIMERNET_MAX_SEQUENCE_LENGTH = 1536
 # Formula detection model (PDF-Extract-Kit MFD, YOLOv8)
 # ------------------------------------------------------------
 YOLO_WEIGHTS_PATH = MODELS_DIR / "mfd_yolo" / "yolo_v8_ft.pt"
+# Inference settings recommended by the PDF-Extract-Kit MFD demo
+YOLO_IMAGE_SIZE = 1280
+YOLO_CONFIDENCE_THRESHOLD = 0.25
+YOLO_IOU_THRESHOLD = 0.45
