@@ -1,0 +1,20 @@
+# Model weights (downloaded separately, too large for GitHub)
+models/
+*.pt
+*.pth
+
+# Generated outputs
+outputs/
+runs/
+
+# LaTeX build files
+*.aux
+*.log
+*.synctex.gz
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Editor settings
+.vscode/
