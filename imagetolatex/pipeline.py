@@ -22,7 +22,7 @@ import numpy as np
 from PIL import ImageOps
 
 from imagetolatex.detector import FormulaBox, FormulaDetector
-from imagetolatex.postprocess import align_lines, build_display_latex
+from imagetolatex.postprocess import align_lines, build_display_latex, sanitize_latex
 from imagetolatex.recognizer import FormulaRecognizer
 
 # Minimum detection score per formula kind. Inline boxes are small and
@@ -70,6 +70,8 @@ class FormulaResult:
     line_latex: list = field(default_factory=list)
     # Equation number found in the image, e.g. "10" for "(10)"
     equation_number: str = None
+    # Area actually sent to the recognizer (detector box grown over cut-off ink)
+    crop_box: tuple = None
 
 
 def filter_boxes(formula_boxes, include_inline=True):
@@ -234,8 +236,10 @@ class ImageToLatexPipeline:
         ink_mask = np.array(page_image.convert("L")) < INK_THRESHOLD
         all_crops = []          # every image sent to the recognizer
         crop_owners = []        # index of the formula that each crop belongs to
+        crop_areas = []         # expanded area of each formula (for visualization)
         for formula_index, formula_box in enumerate(ordered_boxes):
             left, top, right, bottom = expand_box_over_ink(ink_mask, formula_box)
+            crop_areas.append((left, top, right, bottom))
             line_ranges = split_into_lines(ink_mask, (left, top, right, bottom)) if formula_box.kind == "isolated" else []
             if len(line_ranges) >= 2:
                 for line_top, line_bottom in line_ranges:
@@ -247,7 +251,8 @@ class ImageToLatexPipeline:
         self.last_crops = list(zip(crop_owners, all_crops))  # kept for saving / inspection
 
         # 4. Batched recognition of all crops at once
-        crop_latex_strings = self.recognizer.recognize_batch(all_crops, batch_size=batch_size)
+        crop_latex_strings = [sanitize_latex(latex_string) for latex_string in
+                              self.recognizer.recognize_batch(all_crops, batch_size=batch_size)]
         stage_seconds["recognition"] = time.time() - start_time
 
         # Group the recognized lines by formula and build the final LaTeX
@@ -263,6 +268,7 @@ class ImageToLatexPipeline:
                 score=round(formula_box.score, 3),
                 box=(formula_box.left, formula_box.top, formula_box.right, formula_box.bottom),
                 latex=line_latex[0],
+                crop_box=crop_areas[formula_index],
             )
             if len(line_latex) >= 2:
                 aligned_body, equation_number = align_lines(line_latex)

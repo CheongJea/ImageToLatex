@@ -1,6 +1,10 @@
 """
 postprocess.py
 
+Clean up recognized LaTeX:
+    - sanitize_latex(): replace tokens that are valid text-mode LaTeX but break
+      a formula, e.g. "\\]" (end of display math) used by the model as a bracket
+
 Turn the per-line LaTeX produced for a multi-line display formula into one
 aligned formula:
     - a last line that only contains a number such as "( 1 0 )" becomes an
@@ -18,8 +22,17 @@ RELATION_TOKENS = ["\\approx", "\\equiv", "\\simeq", "\\leq", "\\geq", "\\neq", 
 # A line that is only an equation number, e.g. "( 1 0 )" or "(3.2)"
 EQUATION_NUMBER_PATTERN = re.compile(r"^\(\s*((?:\d\s*)+(?:\.\s*(?:\d\s*)+)?)\)$")
 
+# "\[", "\]", "\(", "\)" that are not part of a line break "\\": inside a formula they
+# would start/end math mode, so the model must have meant a plain bracket
+MATH_DELIMITER_AS_BRACKET_PATTERN = re.compile(r"(?<!\\)\\([\[\]()])")
+
 # Horizontal spacing commands that the model puts at the start of continuation lines
 LEADING_SPACE_PATTERN = re.compile(r"^(?:\s*(?:\\qquad|\\quad|\\,|\\;|\\:|\\!|\\ |~))+\s*")
+
+
+def sanitize_latex(latex_string):
+    """Replace math-mode delimiters that the model used as brackets (\\] -> ])."""
+    return MATH_DELIMITER_AS_BRACKET_PATTERN.sub(r"\1", latex_string)
 
 
 def extract_equation_number(line_latex):
