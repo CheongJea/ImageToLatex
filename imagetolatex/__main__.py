@@ -48,8 +48,10 @@ def save_image_results(input_image, image_path, formula_results, pipeline, outpu
     """Write all output files for one image and return the LaTeX build outcome."""
     output_folder.mkdir(parents=True, exist_ok=True)
 
-    # Numbered detection boxes (same numbers as in the .tex / .json files)
-    ordered_boxes = [FormulaBox(*result.box, result.score, result.kind) for result in formula_results]
+    # Numbered boxes (same numbers as in the .tex / .json files). The expanded crop
+    # area is drawn, because that is exactly what the recognizer read.
+    ordered_boxes = [FormulaBox(*(result.crop_box or result.box), result.score, result.kind)
+                     for result in formula_results]
     detections_path = output_folder / "detections.png"
     draw_detections(input_image, ordered_boxes).save(detections_path)
 

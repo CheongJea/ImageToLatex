@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import torch
-from PIL import Image, ImageDraw, UnidentifiedImageError
+from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
 
 from imagetolatex import config
 
@@ -114,15 +114,28 @@ def draw_detections(page_image, formula_boxes):
     drawer = ImageDraw.Draw(annotated_image)
     line_width = max(2, annotated_image.width // 500)
 
+    # Label font scaled to the image width (Pillow >= 10.1 supports a size;
+    # older versions fall back to the small default bitmap font)
+    font_size = max(14, annotated_image.width // 70)
+    try:
+        label_font = ImageFont.load_default(size=font_size)
+    except TypeError:
+        label_font = ImageFont.load_default()
+
     for box_number, formula_box in enumerate(formula_boxes, start=1):
         box_color = BOX_COLORS.get(formula_box.kind, DEFAULT_BOX_COLOR)
         drawer.rectangle(
             [formula_box.left, formula_box.top, formula_box.right, formula_box.bottom],
             outline=box_color, width=line_width,
         )
-        # Label above the box: number, kind and score
-        label_text = f"{box_number} {formula_box.kind} {formula_box.score:.2f}"
-        drawer.text((formula_box.left, max(0, formula_box.top - 12)), label_text, fill=box_color)
+        # Number label in a filled tag at the top-left corner of the box
+        label_text = str(box_number)
+        text_left, text_top, text_right, text_bottom = drawer.textbbox((0, 0), label_text, font=label_font)
+        tag_width, tag_height = text_right - text_left + 8, text_bottom - text_top + 6
+        tag_left = formula_box.left
+        tag_top = max(0, formula_box.top - tag_height)
+        drawer.rectangle([tag_left, tag_top, tag_left + tag_width, tag_top + tag_height], fill=box_color)
+        drawer.text((tag_left + 4 - text_left, tag_top + 3 - text_top), label_text, fill=(255, 255, 255), font=label_font)
     return annotated_image
 
 
