@@ -11,16 +11,27 @@ current working directory: all paths come from imagetolatex/config.py.
 Quick test (run from the repository root):
     python -m imagetolatex.recognizer examples/example.png
 """
+import contextlib
+import io
+import os
 import sys
 import time
 import warnings
 from pathlib import Path
+
+# Stop albumentations (used inside UniMERNet) from checking online for updates
+os.environ.setdefault("NO_ALBUMENTATIONS_UPDATE", "1")
 
 import torch
 from omegaconf import OmegaConf
 from PIL import Image, UnidentifiedImageError
 
 from imagetolatex import config
+
+# Hide deprecation warnings raised inside UniMERNet and its pinned transformers
+# version (not actionable for users of this program)
+warnings.filterwarnings("ignore", category=FutureWarning, module="unimernet")
+warnings.filterwarnings("ignore", category=FutureWarning, module="transformers")
 
 try:
     from unimernet.models.unimernet.unimernet import UniMERModel
@@ -30,9 +41,6 @@ except ImportError as import_error:
         "UniMERNet is not installed. Install it in the active environment "
         "(pip install -e \".[full]\" inside the UniMERNet repository)."
     ) from import_error
-
-# Hide deprecation warnings raised inside UniMERNet's own code (not actionable for users)
-warnings.filterwarnings("ignore", category=FutureWarning, module="unimernet")
 
 
 class FormulaRecognizer:
@@ -72,7 +80,9 @@ class FormulaRecognizer:
 
         # Create the network, load the checkpoint, move it to the device,
         # and switch to evaluation mode (disables dropout)
-        self.model = UniMERModel.from_config(model_settings).to(self.device)
+        # (UniMERNet prints debug lines such as "...Model init" while building; hide them)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.model = UniMERModel.from_config(model_settings).to(self.device)
         self.model.eval()
 
         # Image preprocessing: crop margins, resize with padding, grayscale, normalize

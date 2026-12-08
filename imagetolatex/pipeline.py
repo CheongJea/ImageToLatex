@@ -13,20 +13,15 @@ Full recognition pipeline for one image:
 If no formula is detected (for example, the input is already a tightly
 cropped formula), the whole image is recognized as one display formula.
 
-Quick test (run from the repository root):
-    python -m imagetolatex.pipeline examples/page_textbook.png
+Used by the command-line interface (python -m imagetolatex).
 """
-import json
-import sys
 import time
-from dataclasses import asdict, dataclass, field
-from pathlib import Path
+from dataclasses import dataclass, field
 
 import numpy as np
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import ImageOps
 
-from imagetolatex import config
-from imagetolatex.detector import FormulaBox, FormulaDetector, draw_detections
+from imagetolatex.detector import FormulaBox, FormulaDetector
 from imagetolatex.postprocess import align_lines, build_display_latex
 from imagetolatex.recognizer import FormulaRecognizer
 
@@ -276,58 +271,3 @@ class ImageToLatexPipeline:
                 result.equation_number = equation_number
             formula_results.append(result)
         return formula_results, stage_seconds
-
-
-def main():
-    """Command-line quick test: run the pipeline and save JSON + visualization."""
-    if len(sys.argv) != 2:
-        print("Usage: python -m imagetolatex.pipeline <image_path>")
-        sys.exit(1)
-    image_path = Path(sys.argv[1])
-
-    # Open the input image
-    try:
-        input_image = Image.open(image_path)
-    except FileNotFoundError:
-        print(f"Error: image file not found: {image_path}")
-        sys.exit(1)
-    except UnidentifiedImageError:
-        print(f"Error: not a readable image file: {image_path}")
-        sys.exit(1)
-
-    # Load both models
-    load_start_time = time.time()
-    try:
-        pipeline = ImageToLatexPipeline()
-    except FileNotFoundError as weight_error:
-        print(f"Error: {weight_error}")
-        sys.exit(1)
-    print(f"Models loaded: {time.time() - load_start_time:.1f}s")
-
-    # Run the pipeline
-    formula_results, stage_seconds = pipeline.process(input_image)
-    print(f"Detection: {stage_seconds['detection']:.2f}s, "
-          f"recognition of {len(formula_results)} formulas: {stage_seconds['recognition']:.2f}s")
-    for result in formula_results:
-        print(f"{result.number:2d}. [{result.kind}] {result.latex}")
-
-    # Save results (JSON) and the numbered visualization into outputs/
-    config.OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
-    json_path = config.OUTPUTS_DIR / f"{image_path.stem}_formulas.json"
-    with open(json_path, "w", encoding="utf-8") as json_file:
-        json.dump([asdict(result) for result in formula_results], json_file, ensure_ascii=False, indent=2)
-
-    ordered_boxes = [FormulaBox(*result.box, result.score, result.kind) for result in formula_results]
-    visualization_path = config.OUTPUTS_DIR / f"{image_path.stem}_ordered.png"
-    draw_detections(input_image, ordered_boxes).save(visualization_path)
-    # Save every crop that was sent to the recognizer (numbered like the results)
-    crops_folder = config.OUTPUTS_DIR / f"{image_path.stem}_crops"
-    crops_folder.mkdir(parents=True, exist_ok=True)
-    for crop_number, (formula_index, formula_crop) in enumerate(pipeline.last_crops, start=1):
-        result = formula_results[formula_index]
-        formula_crop.save(crops_folder / f"{result.number:02d}_{result.kind}_part{crop_number:02d}.png")
-    print(f"Saved: {json_path}\nSaved: {visualization_path}\nSaved: {crops_folder}/")
-
-
-if __name__ == "__main__":
-    main()
