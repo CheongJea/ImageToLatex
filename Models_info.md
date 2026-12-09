@@ -37,8 +37,8 @@ especially on complex and screen-captured formulas, which are the main inputs of
 BLEU scores, higher is better. Source: UniMERNet paper (arXiv:2404.15254), Table 5.
 
 **Why Base instead of Tiny:** the largest gain over Tiny is on screen captures (SCE, 0.566 → 0.626).
-On the GPU the extra cost is small, and on the CPU test machine (team member, no GPU)
-a full page still finishes in under 30 s.
+On the GPU the extra cost is small, and on a CPU-only laptop (Intel i7-1260P, no GPU)
+a full page takes 22–31 s (see section 2.4), which is still usable.
 
 ### Why the PDF-Extract-Kit MFD detector
 
@@ -114,6 +114,26 @@ Differences between our wrapper and UniMERNet's `demo.py`:
    and to the tokens generated so far. Decoding dominates the run time (~172 tokens/s),
    so the time grows with the length of the LaTeX output.
 3. Generation stops at the EOS token (or at 1536 tokens).
+
+**GPU vs. CPU.** The same measurements were repeated on a team member's laptop without a GPU
+(Linux Mint 22.3, Intel Core i7-1260P, 15 GiB RAM, PyTorch 2.7.1+cpu). The code switches to the
+CPU automatically, and the recognized formulas were the same as on the GPU.
+
+| Measurement | GPU (RTX 5070 Laptop) | CPU (i7-1260P) |
+|---|---|---|
+| UniMERNet decoding speed | 172 tokens/s | 45.7 tokens/s |
+| One line of `example.png` (encoder / decoding) | 0.018 s / 1.8 s | 0.65 s / 6.98 s |
+| Whole 5-line formula (encoder / decoding) | 0.39 s / 7.77 s | 0.57 s / 29.18 s |
+| YOLO detection inference | 21 ms | 1322 ms |
+| Model loading (both models) | 7.7 s | 8.3 s |
+| `example.png` (detection + recognition, CLI) | 3.8 s | 13.6 s |
+| `page_textbook.png`, 24 formulas (CLI) | 1.7 s | 26.3 s |
+| `page_wikipedia.png`, 10 formulas (CLI / web demo) | 2.8 s / – | 31.1 s / 21.6 s |
+
+All page times come from one CLI run over the three images; `example.png` was processed first and
+its GPU time includes CUDA warm-up. On the CPU a
+full page takes **22–31 s**; the web demo is faster than the CLI because the models are loaded
+and warmed up once when the server starts.
 
 ### 2.5 Limitation found during development: the fixed 192 × 672 canvas
 
