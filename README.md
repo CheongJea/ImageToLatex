@@ -213,7 +213,8 @@ ImageToLatex/
 │   └── config.py          # paths and model settings
 ├── scripts/
 │   ├── download_models.py # download the pretrained weights into models/
-│   └── analyze_models.py  # model analysis (shapes, parameters, timings)
+│   ├── analyze_models.py  # model analysis (shapes, parameters, timings)
+│   └── crop_experiment.py # cropping experiment (Models_info.md, section 2.6)
 ├── examples/              # test images
 ├── models/                # downloaded weights (not in Git)
 ├── environment.yml        # conda environment (Python 3.10)
@@ -276,6 +277,9 @@ Loading both models takes about 8 s once per run. More numbers: [`Models_info.md
 
 The model weights are downloaded from their original sources by `scripts/download_models.py` and are not
 redistributed in this repository.
+
+Example images: `examples/example.png` is an equation from a paper written by team member Hansu Kim;
+`examples/page_textbook.png` and `examples/page_wikipedia.png` are demo images from the UniMERNet repository (Apache-2.0).
 
 ---
 
