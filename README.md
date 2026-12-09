@@ -10,8 +10,6 @@ reading order, and writes a `.tex` document that is compiled to PDF to verify th
 - Command-line tool and a browser demo (upload or paste a screenshot with `Ctrl + V`)
 - Runs on an NVIDIA GPU (recommended) or on the CPU
 
-
-
 https://github.com/user-attachments/assets/84d63313-8094-4e4c-84ab-6fbf01c36f70
 
 [Download the demo video](docs/videos/demo.mp4)
@@ -281,7 +279,8 @@ redistributed in this repository.
 
 ---
 
-## Team and report
+## Team
+
 | Member | GitHub | Main contributions |
 |---|---|---|
 | Seungheon Lee | [ssarison1](https://github.com/ssarison1) | Pipeline and module development, model analysis, documentation, GPU verification |
