@@ -11,6 +11,11 @@
 <img src="./example_results/case_19.png">
 
 
+## Case 20
+<img src="./example_results/case_20.png">
+
+
+
 
 
 ## Case 18
