@@ -277,9 +277,5 @@ redistributed in this repository.
 
 ## Team and report
 
-| Member | GitHub | Main contributions |
-|---|---|---|
-| Hansu Kim | [CheongJea](https://github.com/CheongJea) | Pipeline and module development, model analysis, documentation, CPU verification |
-| Seungheon Lee | [ssarison1](https://github.com/ssarison1) | Topic proposal, code review and merges, GPU verification, report |
-
-Report: https://www.overleaf.com/project/6b129ab485d213e9ae7006e8/share#3eefd561bc69c7029798d66534c3056aa573a79f4e5b5bf3
+| Seungheon Lee | [ssarison1](https://github.com/ssarison1) | Pipeline and module development, model analysis, documentation, GPU verification |
+| Hansu Kim | [CheongJea](https://github.com/CheongJea) | Topic proposal, code review and merges, CPU verification (#8), report |
