@@ -43,10 +43,12 @@ class FormulaBox:
 
     @property
     def width(self):
+        """Box width in pixels."""
         return self.right - self.left
 
     @property
     def height(self):
+        """Box height in pixels."""
         return self.bottom - self.top
 
 
@@ -140,6 +142,7 @@ def draw_detections(page_image, formula_boxes):
 
 
 def main():
+    """Quick test: detect formulas in one image, print the boxes and save a visualization."""
     """Command-line quick test: detect formulas, print the boxes, save a visualization."""
     if len(sys.argv) != 2:
         print("Usage: python -m imagetolatex.detector <image_path>")

@@ -81,6 +81,7 @@ def save_image_results(input_image, image_path, formula_results, pipeline, outpu
 
 
 def main():
+    """Load the models once, then convert every image given on the command line."""
     arguments = parse_arguments()
 
     # Load both models once for all images

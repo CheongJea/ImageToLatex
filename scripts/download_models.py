@@ -72,6 +72,7 @@ def download_yolo():
 
 
 def main():
+    """Download both models (skipping files that already exist) and print a summary."""
     config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
     # Download both models; network errors are reported instead of crashing
