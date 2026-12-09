@@ -107,20 +107,61 @@ pdflatex --version
 
 # Env Setting (No NVIDIA GPU)
 ```bash
-#!/usr/bin/env bash
-set -e
+# No GPU on this machine, so it is fine if this command fails
+nvidia-smi || echo "No NVIDIA GPU (OK, CPU mode)"
 
-# ImageMagick is needed by UniMERNet.
-sudo apt install -y imagemagick
+# Need at least 10GB of free space (PyTorch CPU ~1GB, model weights ~1.6GB, etc.)
+df -h ~
 
-# Create the conda environment, unless it already exists.
-source "$(conda info --base)/etc/profile.d/conda.sh"
-if ! conda env list | grep "^imagetolatex " > /dev/null; then
-    conda create -y -n imagetolatex --override-channels -c conda-forge python=3.10 pip
-fi
-conda activate imagetolatex
+# Check the OS (on Ubuntu-based systems, use the apt commands below as-is)
+cat /etc/os-release | head -3
 
-# Install the Python packages.
-pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
-pip install "unimernet[full]==0.2.3" albumentations==1.4.24 numpy==1.26.4
+sudo apt update
+sudo apt install -y git curl build-essential libgl1
+sudo apt install -y libglib2.0-0t64 || sudo apt install -y libglib2.0-0
+sudo apt install -y texlive-latex-base texlive-latex-extra
+pdflatex --version | head -1
+
+mkdir -p ~/i2l_check && cd ~/i2l_check
+git clone https://github.com/CheongJea/ImageToLatex.git
+cd ImageToLatex
+git log --oneline -1
+
+cd ~/i2l_check/ImageToLatex
+conda env create -f environment.yml -n i2l_cpu
+conda activate i2l_cpu
+
+python --version    
+conda create -n i2l_cpu python=3.10 pip -c conda-forge --override-channels -y
+conda activate i2l_cpu
+
+pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
+python -c "import torch; print(torch.__version__, 'CUDA available:', torch.cuda.is_available())"
+# Expected output: 2.7.1+cpu CUDA available: False
+
+pip install -r requirements.txt
+pip check
+# Expected output: No broken requirements found.
+
+python -c "import torch; print(torch.__version__)"
+# Should still be 2.7.1+cpu (if it changed, rerun the PyTorch install command above)
+
+cd ~/i2l_check/ImageToLatex
+python scripts/download_models.py
+# Expected output: both lines in the final Summary show OK (UniMERNet ~1241MB, YOLO ~334MB)
+
+cd ~/i2l_check/ImageToLatex
+time python -m imagetolatex examples/example.png examples/page_textbook.png examples/page_wikipedia.png 2>&1 | tee cpu_check_log.txt
+
+cd ~/i2l_check/ImageToLatex
+ls outputs/example outputs/page_textbook outputs/page_wikipedia
+xdg-open outputs/example/formulas.pdf
+xdg-open outputs/page_textbook/formulas.pdf
+
+cd ~/i2l_check/ImageToLatex
+python -m imagetolatex.web_app
+
+cd ~/i2l_check/ImageToLatex
+python scripts/analyze_models.py examples/example.png > cpu_model_analysis.txt 2>&1
+grep -E '"device"|"encoder_seconds"|"decoding_seconds"|"tokens_per_second"|"inference"' cpu_model_analysis.txt
 ```
