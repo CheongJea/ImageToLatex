@@ -10,6 +10,12 @@ reading order, and writes a `.tex` document that is compiled to PDF to verify th
 - Command-line tool and a browser demo (upload or paste a screenshot with `Ctrl + V`)
 - Runs on an NVIDIA GPU (recommended) or on the CPU
 
+
+
+https://github.com/user-attachments/assets/84d63313-8094-4e4c-84ab-6fbf01c36f70
+
+[Download the demo video](docs/videos/demo.mp4)
+
 <p align="center"><img src="docs/images/web_demo1.png" width="900" alt="Web demo: input and detected formulas"></p>
 <p align="center"><img src="docs/images/web_demo2.png" width="900" alt="Web demo: rendered formulas and LaTeX source"></p>
 
