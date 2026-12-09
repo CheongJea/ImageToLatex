@@ -4,7 +4,7 @@
 or a single cropped formula: it finds every formula on the page, converts each one to LaTeX in
 reading order, and writes a `.tex` document that is compiled to PDF to verify the result.
 
-- Works on single formulas **and** whole pages (display and inline formulas)
+- Works on single formulas and whole pages (display and inline formulas)
 - Multi-line derivations come back aligned at `=`, with equation numbers as `\tag{...}`
 - Every formula is checked with `pdflatex`; formulas that do not compile are marked
 - Command-line tool and a browser demo (upload or paste a screenshot with `Ctrl + V`)
@@ -48,7 +48,7 @@ Model details, input/output tensor shapes and the experiments behind steps 3 and
 | **NVIDIA GPU** (recommended) | Windows 11 + WSL2 Ubuntu 24.04, RTX 5070 Laptop GPU (8 GB), PyTorch 2.7.1 + CUDA 12.8 | under 4 s |
 | **CPU only** | Linux Mint 22.3, Intel Core i7-1260P, 15 GiB RAM, PyTorch 2.7.1 + CPU | 22–31 s |
 
-- OS: Linux (Ubuntu-based) or Windows 10 (21H2+) / 11 with **WSL2**. macOS and native Windows are not tested.
+- OS: Linux (Ubuntu-based) or Windows 10 (21H2+) / 11 with WSL2. macOS and native Windows are not tested.
 - Python 3.10, about 10 GB of free disk space (PyTorch + 1.6 GB of model weights).
 - NVIDIA GPUs with compute capability 5.0 or higher are supported. The installer picks the PyTorch build automatically:
 
@@ -64,8 +64,8 @@ Model details, input/output tensor shapes and the experiments behind steps 3 and
 
 ### Windows only: prepare WSL2
 
-Install or update the NVIDIA driver **on Windows** (skip if you have no NVIDIA GPU). Do not install a
-Linux NVIDIA driver inside WSL. Then run in PowerShell as administrator, reboot, and open the **Ubuntu** terminal:
+Install or update the NVIDIA driver on Windows (skip if you have no NVIDIA GPU). Do not install a
+Linux NVIDIA driver inside WSL. Then run in PowerShell as administrator, reboot, and open the Ubuntu terminal:
 
 ```powershell
 wsl --install -d Ubuntu-24.04   # install WSL2 + Ubuntu
@@ -77,13 +77,13 @@ Run everything below in the Ubuntu terminal, inside the Linux home folder (`~`),
 
 ### Linux / WSL2 (GPU and CPU)
 
-Run the commands in order, in **one terminal session** (step 1 sets a variable used in step 5).
+Run the commands in order, in one terminal session (step 1 sets a variable used in step 5).
 
 ```bash
 # ============================================================
 # 1. Choose the PyTorch build: GPU (cu128 / cu126) or CPU
 # ============================================================
-# With an NVIDIA GPU, nvidia-smi prints the GPU and "CUDA Version" (top right).
+# With an NVIDIA GPU, nvidia-smi prints the GPU and CUDA Version (top right).
 # - Native Ubuntu without a driver: run `sudo ubuntu-drivers install && sudo reboot` first.
 # - WSL2: if it fails, update the driver on Windows and run `wsl --shutdown` in PowerShell.
 # Without an NVIDIA GPU, nvidia-smi is missing and the CPU build is selected.
@@ -240,17 +240,6 @@ Loading both models takes about 8 s once per run. More numbers: [`Models_info.md
 
 ---
 
-## Limitations
-
-- Only formulas are converted; the surrounding text of a page is not recognized.
-- Very small inline symbols can be misread (e.g. a single "n" or `\mathbb{R}` → `\mathsf{R}`).
-- UniMERNet shrinks every input to 192 × 672 pixels. Multi-line display formulas are therefore split
-  into lines; a formula whose lines are not separated by blank space is recognized as one block.
-- On the CPU a page takes 22–31 s (under 4 s on the tested GPU).
-- A browser extension (part of the original idea) is not implemented; the web demo's paste function covers the same workflow.
-
----
-
 ## Troubleshooting
 
 | Problem | Fix |
@@ -278,7 +267,7 @@ Loading both models takes about 8 s once per run. More numbers: [`Models_info.md
 The model weights are downloaded from their original sources by `scripts/download_models.py` and are not
 redistributed in this repository.
 
-Example images: `examples/example.png` is an equation from a paper written by team member Hansu Kim;
+Example images: `examples/example.png` is an equation from a paper written by Hansu Kim;
 `examples/page_textbook.png` and `examples/page_wikipedia.png` are demo images from the UniMERNet repository (Apache-2.0).
 
 ---
