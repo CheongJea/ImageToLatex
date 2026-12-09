@@ -1,4 +1,7 @@
 
+<img src="./docs/images/example_result.png">
+
+
 ## Case 16
 <img src="./example_results/case_16.png">
 
