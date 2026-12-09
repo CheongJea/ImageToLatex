@@ -1,7 +1,7 @@
 """
 analyze_models.py
 
-Model analysis for the report and presentation (guideline 4-C):
+Model analysis for the report and presentation:
 input/output structure of both models and what happens during inference.
 
 For UniMERNet (formula recognition) it prints
