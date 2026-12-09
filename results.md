@@ -4,3 +4,6 @@
 
 ## Case 1
 <img src="./example_results/case_1.png">
+
+## Case 2
+<img src="./example_results/case_2.png">
