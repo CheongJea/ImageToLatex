@@ -30,7 +30,7 @@ from imagetolatex.recognizer import FormulaRecognizer
 # Wikipedia test page), so they need a higher score.
 MIN_SCORE_BY_KIND = {"isolated": 0.25, "embedding": 0.50}
 
-# ---- Cropping settings (chosen with crop_experiment.py) ----
+# ---- Cropping settings (chosen with scripts/crop_experiment.py) ----
 # Grayscale value below which a pixel counts as ink (light gray page borders are ignored)
 INK_THRESHOLD = 160
 # Display formulas may continue across small horizontal gaps (e.g. "L" before "(w, b)"):

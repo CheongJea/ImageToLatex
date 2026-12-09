@@ -63,7 +63,7 @@ class FormulaRecognizer:
                 "Download the weights into the models/ folder first."
             )
 
-        # Build the model configuration in code (replaces configs/demo.yaml)
+        # Build the model configuration in code (replaces UniMERNet's configs/demo.yaml)
         model_settings = OmegaConf.create({
             "arch": "unimernet",
             "load_pretrained": True,
