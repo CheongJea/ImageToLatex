@@ -8,6 +8,11 @@
 
 
 
+## Case 18
+<img src="./example_results/case_18.png">
+
+
+
 
 ## Case 15
 <img src="./example_results/case_15.png">
