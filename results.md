@@ -31,3 +31,7 @@
 
 ## Case 8
 <img src="./example_results/case_8.png">
+
+
+## Case 9
+<img src="./example_results/case_9.png">
