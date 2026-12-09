@@ -100,6 +100,7 @@ def analyze_recognition_input(recognizer, formula_image, description):
 
 
 def main():
+    """Analyze both models on one test image and save the numbers to outputs/model_analysis.json."""
     if len(sys.argv) != 2:
         print("Usage: python scripts/analyze_models.py <multi-line formula image>")
         sys.exit(1)
