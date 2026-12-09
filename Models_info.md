@@ -156,7 +156,7 @@ is recognized correctly, in 2.7 s instead of 8.8 s.
 
 The detector boxes are sometimes too tight (on `example.png` the box cut off the leading "L"),
 but adding a fixed margin pulls neighboring text lines into the crop. Five cropping strategies
-were compared (`crop_experiment.py`, not kept in the repository):
+were compared with `scripts/crop_experiment.py` (crops are saved in `outputs/crop_experiment/`):
 
 | Strategy | `example.png` (5 lines) | Textbook page, formula 17 (3 lines) |
 |---|---|---|
