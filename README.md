@@ -184,6 +184,18 @@ python -m imagetolatex.web_app
 Upload an image or paste a screenshot (`Win + Shift + S`, then `Ctrl + V` on the input box), press
 **Convert**, and download the `.tex` / `.pdf` / `.json` files. The example images can be loaded with one click.
 
+### Model analysis and experiment
+
+The numbers in [`Models_info.md`](Models_info.md) can be reproduced with two scripts:
+
+```bash
+# Input/output shapes, parameter counts and timings of both models (also saved to outputs/model_analysis.json)
+python scripts/analyze_models.py examples/example.png
+
+# Cropping experiment of Models_info.md, section 2.6 (crops are saved in outputs/crop_experiment/)
+python scripts/crop_experiment.py
+```
+
 ### Output files
 
 For every input image a folder `outputs/<image name>/` is created:
