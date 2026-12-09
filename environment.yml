@@ -1,0 +1,10 @@
+# ImageToLatex - conda environment (Python version only).
+# Create it, then install PyTorch and requirements.txt with pip (see README):
+#   conda env create -f environment.yml
+#   conda activate imagetolatex
+name: imagetolatex
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip

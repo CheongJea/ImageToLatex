@@ -11,15 +11,27 @@ current working directory: all paths come from imagetolatex/config.py.
 Quick test (run from the repository root):
     python -m imagetolatex.recognizer examples/example.png
 """
+import contextlib
+import io
+import os
 import sys
 import time
+import warnings
 from pathlib import Path
+
+# Stop albumentations (used inside UniMERNet) from checking online for updates
+os.environ.setdefault("NO_ALBUMENTATIONS_UPDATE", "1")
 
 import torch
 from omegaconf import OmegaConf
 from PIL import Image, UnidentifiedImageError
 
 from imagetolatex import config
+
+# Hide deprecation warnings raised inside UniMERNet and its pinned transformers
+# version (not actionable for users of this program)
+warnings.filterwarnings("ignore", category=FutureWarning, module="unimernet")
+warnings.filterwarnings("ignore", category=FutureWarning, module="transformers")
 
 try:
     from unimernet.models.unimernet.unimernet import UniMERModel
@@ -68,7 +80,9 @@ class FormulaRecognizer:
 
         # Create the network, load the checkpoint, move it to the device,
         # and switch to evaluation mode (disables dropout)
-        self.model = UniMERModel.from_config(model_settings).to(self.device)
+        # (UniMERNet prints debug lines such as "...Model init" while building; hide them)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.model = UniMERModel.from_config(model_settings).to(self.device)
         self.model.eval()
 
         # Image preprocessing: crop margins, resize with padding, grayscale, normalize
@@ -96,8 +110,10 @@ class FormulaRecognizer:
         for start_index in range(0, len(formula_images), batch_size):
             image_chunk = formula_images[start_index:start_index + batch_size]
             input_tensor = torch.stack([self._image_to_tensor(image) for image in image_chunk]).to(self.device)
+            # Greedy decoding: sampling parameters are unset so that Hugging Face
+            # does not warn about temperature/top_p being ignored
             with torch.no_grad():
-                model_output = self.model.generate({"image": input_tensor})
+                model_output = self.model.generate({"image": input_tensor}, temperature=None, top_p=None)
             latex_results.extend(model_output["pred_str"])
         return latex_results
 

@@ -1,0 +1,45 @@
+# ImageToLatex - Python dependencies (Python 3.10)
+#
+# Install PyTorch FIRST from the index that matches your GPU (see README), e.g.
+#   pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
+# then install this file:
+#   pip install -r requirements.txt
+# The torch/torchvision pins below are then already satisfied and are not reinstalled.
+#
+# Versions are the ones tested on the reference machine
+# (WSL2 Ubuntu 24.04, RTX 5070 Laptop GPU, CUDA 12.8 build of PyTorch).
+
+# --- Deep learning framework (install from the PyTorch index first) ---
+torch==2.7.1
+torchvision==0.22.1
+
+# --- Formula recognition: UniMERNet (exact commit used for development) ---
+unimernet @ git+https://github.com/opendatalab/UniMERNet.git@5a2c80d96b1d2dba447ff18d873e5fb73ba03c35
+transformers==4.42.4
+tokenizers==0.19.1
+timm==0.9.16
+albumentations==1.4.24
+fairscale==0.4.13
+omegaconf==2.4.0
+ftfy==6.3.1
+iopath==0.1.10
+evaluate==0.4.6
+rapidfuzz==3.14.5
+webdataset==0.2.111
+Wand==0.6.13
+
+# --- Formula detection: YOLOv8 (PDF-Extract-Kit MFD weights) ---
+ultralytics==8.4.226
+
+# --- Web demo ---
+# gradio 6 requires huggingface-hub >= 1.0, which breaks transformers 4.42.4
+gradio==5.50.0
+huggingface-hub==0.36.2
+
+# --- Common libraries ---
+numpy==1.26.4
+opencv-python==4.11.0.86
+pillow==11.3.0
+scipy==1.15.3
+matplotlib==3.10.9
+pydantic==2.12.3
