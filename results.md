@@ -1,4 +1,9 @@
 
+## Case 14
+<img src="./example_results/case_14.png">
+
+
+
 
 ## Case 13
 <img src="./example_results/case_13.png">
