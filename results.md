@@ -22,3 +22,7 @@
 
 ## Case 6
 <img src="./example_results/case_6.png">
+
+
+## Case 7
+<img src="./example_results/case_7.png">
