@@ -21,6 +21,9 @@ https://github.com/user-attachments/assets/84d63313-8094-4e4c-84ab-6fbf01c36f70
 |---|---|
 | <img src="docs/images/page_textbook_detections.png" width="430"> | <img src="docs/images/example_result.png" width="430"> |
 
+
+# [More results are included in results.md](results.md)
+
 ---
 
 ## How it works
